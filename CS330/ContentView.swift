@@ -2,23 +2,40 @@
 //  ContentView.swift
 //  CS330
 //
-//  Created by Yohji Min on 6/2/26.
+//  Created by 闵雨佳 on 5/20/26.
 //
 
 import SwiftUI
 
 struct ContentView: View {
-    var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
-    }
-}
+    @ObservedObject var store: AppStore
 
-#Preview {
-    ContentView()
+    var body: some View {
+        ScreenShell(store: store, hideTabBar: store.selectedTab == .scan || store.showGenerating) {
+            Group {
+                switch store.selectedTab {
+                case .home:
+                    HomeView(store: store)
+                case .scan:
+                    ScanView(store: store)
+                case .recipes:
+                    RecipesView(store: store)
+                case .profile:
+                    ProfileView(store: store)
+                }
+            }
+        }
+        .sheet(isPresented: $store.showAddItems) {
+            AddItemsView(store: store)
+        }
+        #if os(iOS)
+        .fullScreenCover(isPresented: $store.showGenerating) {
+            GeneratingView(store: store)
+        }
+        #else
+        .sheet(isPresented: $store.showGenerating) {
+            GeneratingView(store: store)
+        }
+        #endif
+    }
 }
